@@ -18,6 +18,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/akram-jemal/lynceus/internal/card"
 	"github.com/akram-jemal/lynceus/internal/catalog"
 	"github.com/akram-jemal/lynceus/internal/diagnose"
 	"github.com/akram-jemal/lynceus/internal/report"
@@ -91,8 +92,8 @@ type (
 	}
 	finished int
 	saved    struct {
-		path string
-		err  error
+		what, path string
+		err        error
 	}
 )
 
@@ -178,9 +179,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case finished:
 		return m, nil
 	case saved:
-		m.toast = "Report saved to " + msg.path
+		m.toast = msg.what + " saved to " + msg.path
 		if msg.err != nil {
-			m.toast = "The report could not be saved: " + msg.err.Error()
+			m.toast = msg.what + " could not be saved: " + msg.err.Error()
 		}
 		return m, nil
 	case tea.KeyPressMsg:
@@ -218,11 +219,11 @@ func (m Model) key(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.baseline = checkOnce(m.opts.Net)
 		cmd := m.start(m.title, m.targets)
 		return m, tea.Batch(m.checkComputer(), cmd)
-	case "s":
+	case "s", "c":
 		if m.left == 0 && m.base != nil {
-			return m, m.save()
+			return m, m.save(k.String() == "c")
 		}
-		m.toast = "The report is ready when every check has finished"
+		m.toast = "This is ready when every check has finished"
 		return m, nil
 	}
 	if m.screen == scan {
@@ -397,19 +398,28 @@ func wait(events chan event, run int) tea.Cmd {
 	}
 }
 
-func (m Model) save() tea.Cmd {
+// save writes the results as a report page, or as a picture to post.
+func (m Model) save(picture bool) tea.Cmd {
 	results := m.results
 	if m.screen == detail {
 		results = results[m.cursor : m.cursor+1]
 	}
 	r, opts := report.New(m.opts.Version, m.opts.Label, *m.base, results), m.opts
 	return func() tea.Msg {
-		page, _, err := r.Save(opts.SaveDir)
-		if err == nil && opts.Open != nil {
-			// A saved report is still useful when no browser can be opened.
-			_ = opts.Open(page)
+		what := "Report"
+		var path string
+		var err error
+		if picture {
+			what = "Picture"
+			path, err = card.Save(opts.SaveDir, r)
+		} else {
+			path, _, err = r.Save(opts.SaveDir)
 		}
-		return saved{page, err}
+		if err == nil && opts.Open != nil {
+			// A saved file is still useful when nothing can open it here.
+			_ = opts.Open(path)
+		}
+		return saved{what, path, err}
 	}
 }
 
@@ -454,9 +464,9 @@ func (m Model) View() tea.View {
 			help = m.keys("enter", "check group", "←→", "choose", "esc", "back")
 		}
 	case scan:
-		body, help = m.scanView(), m.keys("↑↓", "move", "enter", "details", "s", "report", "r", "again", "esc", "back")
+		body, help = m.scanView(), m.keys("↑↓", "move", "enter", "details", "s", "report", "c", "card", "r", "again", "esc", "back")
 	case detail:
-		body, help = m.detailView(), m.keys("e", "evidence", "l", "learn", "s", "report", "r", "again", "esc", "back")
+		body, help = m.detailView(), m.keys("e", "evidence", "l", "learn", "s", "report", "c", "card", "r", "again", "esc", "back")
 	}
 	foot := help
 	if m.toast != "" {

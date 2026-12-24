@@ -70,7 +70,7 @@ func press(t *testing.T, m Model, keys ...string) Model {
 		next, cmd := m.Update(msg)
 		m = next.(Model)
 		// Cursor blinking from the text field would only slow the test down.
-		if k == "enter" || k == "r" || k == "s" {
+		if k == "enter" || k == "r" || k == "s" || (k == "c" && m.screen != home) {
 			m = run(t, m, cmd)
 		}
 	}
@@ -131,6 +131,18 @@ func TestGroupAndReport(t *testing.T) {
 		t.Errorf("got %d files, %v", len(files), err)
 	}
 	if !strings.Contains(text(m), "Report saved") {
+		t.Errorf("no confirmation:\n%s", text(m))
+	}
+}
+
+func TestCardKeySavesAPicture(t *testing.T) {
+	t.Parallel()
+	m := press(t, app(t, 90, 30), append(typed("a.example"), "c")...)
+	files, err := os.ReadDir(m.opts.SaveDir)
+	if err != nil || len(files) != 1 || !strings.HasSuffix(files[0].Name(), ".png") {
+		t.Errorf("got %v, %v", files, err)
+	}
+	if !strings.Contains(text(m), "Picture saved") {
 		t.Errorf("no confirmation:\n%s", text(m))
 	}
 }

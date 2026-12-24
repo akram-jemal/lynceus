@@ -17,6 +17,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/term"
 
+	"github.com/akram-jemal/lynceus/internal/card"
 	"github.com/akram-jemal/lynceus/internal/catalog"
 	"github.com/akram-jemal/lynceus/internal/diagnose"
 	"github.com/akram-jemal/lynceus/internal/report"
@@ -55,6 +56,7 @@ Options:
   -e, --evidence     show the evidence behind each step
   -l, --learn        show the commands an engineer would use
   -o, --open         save a report and open it in the browser
+  -c, --card         save a picture of the result to post, and open it
       --save DIR     save a report (HTML and JSON) to a folder
       --json         print the result as JSON
       --label NAME   name this network in reports, for example "School"
@@ -67,9 +69,9 @@ Options:
 `
 
 type options struct {
-	evidence, learn, open, json, noOutside, version, quiet bool
-	save, label, file                                      string
-	every                                                  time.Duration
+	evidence, learn, open, json, noOutside, version, quiet, card bool
+	save, label, file                                            string
+	every                                                        time.Duration
 }
 
 type app struct {
@@ -175,6 +177,7 @@ func (a *app) parse(args []string) ([]string, error) {
 	toggle(&o.json, "json")
 	toggle(&o.noOutside, "no-outside")
 	toggle(&o.version, "version")
+	toggle(&o.card, "c", "card")
 	toggle(&o.quiet, "quiet")
 	f.DurationVar(&o.every, "every", 0, "")
 	f.StringVar(&o.save, "save", "", "")
@@ -278,6 +281,16 @@ func (a *app) check(ctx context.Context, args []string) int {
 			if err := tui.OpenFile(page); err != nil {
 				fmt.Fprintln(a.err, "The report was saved but could not be opened: "+err.Error())
 			}
+		}
+	}
+	if a.opts.card {
+		picture, err := card.Save(a.saveDir(), r)
+		if err != nil {
+			return a.fail(err)
+		}
+		fmt.Fprintln(a.err, a.theme.Muted.Render("Picture  "+picture))
+		if a.terminal {
+			_ = tui.OpenFile(picture) // The path is printed either way.
 		}
 	}
 	return exitCode(results)
