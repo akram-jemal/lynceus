@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"runtime/debug"
 	"strings"
+	"time"
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
@@ -43,6 +44,7 @@ Usage:
   lynceus x.com reddit.com        check several
   lynceus scan popular            check a group
   lynceus scan -f sites.txt       check your own list
+  lynceus watch discord.com       tell me when it is blocked, back or slow
   lynceus compare a.json b.json   compare two saved reports
   lynceus doctor                  check this computer only
 
@@ -58,13 +60,16 @@ Options:
       --label NAME   name this network in reports, for example "School"
       --no-outside   do not compare with public DNS
   -f, --file FILE    read websites from a file, one per line
+      --every TIME   time between checks when watching, such as 5m (usual: 1m)
+      --quiet        watch without desktop notifications
       --version      print the version
   -h, --help         print this help
 `
 
 type options struct {
-	evidence, learn, open, json, noOutside, version bool
-	save, label, file                               string
+	evidence, learn, open, json, noOutside, version, quiet bool
+	save, label, file                                      string
+	every                                                  time.Duration
 }
 
 type app struct {
@@ -128,6 +133,8 @@ func Main(args []string, in, out, errOut *os.File) int {
 		return exitOK
 	case "doctor":
 		return a.doctor(ctx)
+	case "watch":
+		return a.watch(ctx, rest[1:])
 	case "compare":
 		return a.compare(rest[1:])
 	case "scan":
@@ -168,6 +175,8 @@ func (a *app) parse(args []string) ([]string, error) {
 	toggle(&o.json, "json")
 	toggle(&o.noOutside, "no-outside")
 	toggle(&o.version, "version")
+	toggle(&o.quiet, "quiet")
+	f.DurationVar(&o.every, "every", 0, "")
 	f.StringVar(&o.save, "save", "", "")
 	f.StringVar(&o.label, "label", "", "")
 	f.StringVar(&o.file, "file", "", "")

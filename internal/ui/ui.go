@@ -11,6 +11,7 @@ import (
 
 	"github.com/akram-jemal/lynceus/internal/diagnose"
 	"github.com/akram-jemal/lynceus/internal/report"
+	"github.com/akram-jemal/lynceus/internal/watch"
 )
 
 // Motto is the project's tagline.
@@ -333,6 +334,34 @@ func (t Theme) Grade(g report.Grade) string {
 	}
 	return style.Bold(true).Reverse(true).Render(" "+g.Letter+" ") + " " + t.Text.Render("Network grade") +
 		t.Muted.Render("  "+g.Why)
+}
+
+// Event is one line of a watch.
+func (t Theme) Event(e watch.Event, width int) string {
+	mark, style, text := "✕", t.Warn, e.Text
+	switch e.Kind {
+	case watch.Opened, watch.Normal, watch.Online:
+		mark, style = "✓", t.Good
+	case watch.Blocked, watch.Offline:
+		style = t.Bad
+	case watch.Slow:
+		mark, text = "!", fmt.Sprintf("%s, %s instead of %s", e.Text, Took(e.MS), Took(e.UsualMS))
+	case watch.First:
+		style = t.Group(e.Group)
+		if e.Group == diagnose.GroupOpen {
+			mark = "✓"
+		}
+	}
+	line := t.Muted.Render(e.Time.Format("15:04:05")) + "  " + style.Bold(true).Render(mark) + " "
+	room := max(width-13, 10)
+	if e.Site != "" {
+		name := min(max(width/3, 16), 30)
+		line += " " + t.Text.Render(pad(Cut(e.Site, name), name)) + "  "
+		room = max(room-name-3, 10)
+	} else {
+		line += " "
+	}
+	return line + style.Render(Cut(text, room))
 }
 
 // Took formats a duration in milliseconds.
