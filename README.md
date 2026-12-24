@@ -1,12 +1,14 @@
 <div align="center">
 
+<img src="assets/lynceus.png" alt="Lynceus, a medieval watchman in a helmet, looking through a hole in a stone wall" width="380">
+
 # Lynceus
 
 ### Find out why a website won't open, and who is blocking it.
 
 [![CI](https://github.com/akram-jemal/lynceus/actions/workflows/ci.yml/badge.svg)](https://github.com/akram-jemal/lynceus/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/akram-jemal/lynceus?color=33c792)](https://github.com/akram-jemal/lynceus/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-33c792)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/akram-jemal/lynceus?color=black)](https://github.com/akram-jemal/lynceus/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
 [Install](#install) · [What you can do](#what-you-can-do) · [Verdicts](#clear-answers) · [Privacy](#private-by-design) · [Guide](docs/guide.md)
 
