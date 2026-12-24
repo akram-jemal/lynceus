@@ -1,6 +1,6 @@
 # How it works
 
-SilentDrop starts with your computer, then follows the path a browser takes. Each step has to work before the next one can.
+Lynceus starts with your computer, then follows the path a browser takes. Each step has to work before the next one can.
 
 | Step | Question | What is tested |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ SilentDrop starts with your computer, then follows the path a browser takes. Eac
 
 ## The outside route
 
-A failed step proves little by itself, so SilentDrop looks for a second opinion. When your DNS gives no address, or one that leads nowhere, it continues with the address from public DNS. If the real site then answers with a valid certificate, the site is up and your DNS is the cause. Those steps are drawn with `◇`.
+A failed step proves little by itself, so Lynceus looks for a second opinion. When your DNS gives no address, or one that leads nowhere, it continues with the address from public DNS. If the real site then answers with a valid certificate, the site is up and your DNS is the cause. Those steps are drawn with `◇`.
 
 ## How blocks are recognized
 
@@ -34,7 +34,7 @@ A failed step proves little by itself, so SilentDrop looks for a second opinion.
 
 ## Limits
 
-- One network cannot always tell a blocked site from one that is down. SilentDrop says so and suggests a comparison.
+- One network cannot always tell a blocked site from one that is down. Lynceus says so and suggests a comparison.
 - It tests the website, not a mobile app that may use other servers.
 - It tests the direct path and does not use a configured proxy.
 - Filters that act on something other than the name, address or port, such as slowing a connection down, are not detected.

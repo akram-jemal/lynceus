@@ -2,7 +2,7 @@
 
 ## The app
 
-Run `silentdrop` with no arguments.
+Run `lynceus` with no arguments.
 
 | Key | Action |
 | --- | --- |
@@ -10,7 +10,7 @@ Run `silentdrop` with no arguments.
 | `tab` | Move between the text field and the groups |
 | `e` | Show the evidence behind each step |
 | `l` | Show what each step means and the commands to repeat it |
-| `s` | Save a report to `silentdrop-reports` in your home folder and open it |
+| `s` | Save a report to `lynceus-reports` in your home folder and open it |
 | `r` | Run the check again |
 | `esc` | Go back |
 | `q` | Quit from a result, or `ctrl+c` anywhere |
@@ -21,12 +21,12 @@ Type or paste several sites, separated by spaces or commas, to check them togeth
 
 | Command | Action |
 | --- | --- |
-| `silentdrop discord.com` | Check one website |
-| `silentdrop x.com reddit.com` | Check several |
-| `silentdrop scan popular` | Check a group: `popular`, `social`, `chat`, `video`, `music`, `gaming` or `work` |
-| `silentdrop scan -f sites.txt` | Check your own list, with `#` for comments |
-| `silentdrop compare a.json b.json` | Compare two saved reports |
-| `silentdrop doctor` | Check this computer only |
+| `lynceus discord.com` | Check one website |
+| `lynceus x.com reddit.com` | Check several |
+| `lynceus scan popular` | Check a group: `popular`, `social`, `chat`, `video`, `music`, `gaming` or `work` |
+| `lynceus scan -f sites.txt` | Check your own list, with `#` for comments |
+| `lynceus compare a.json b.json` | Compare two saved reports |
+| `lynceus doctor` | Check this computer only |
 
 | Option | Action |
 | --- | --- |
@@ -41,10 +41,10 @@ Type or paste several sites, separated by spaces or commas, to check them togeth
 ## Compare two networks
 
 ```sh
-silentdrop scan popular --label Home --save reports
+lynceus scan popular --label Home --save reports
 ```
 
-Run the same command on the second network with a different label, then pass both `.json` files to `silentdrop compare`.
+Run the same command on the second network with a different label, then pass both `.json` files to `lynceus compare`.
 
 This is the best way to settle **Blocked or down**. A site that opens on one network and fails on the other is up, so the second network is blocking it.
 

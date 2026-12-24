@@ -4,10 +4,10 @@ Ideas, bug reports and code are all welcome.
 
 ## Report a wrong verdict
 
-This is the most useful thing you can send. Open an [issue](https://github.com/akram-jemal/silentdrop/issues/new/choose) with the output of:
+This is the most useful thing you can send. Open an [issue](https://github.com/akram-jemal/lynceus/issues/new/choose) with the output of:
 
 ```sh
-silentdrop the-website.com --evidence
+lynceus the-website.com --evidence
 ```
 
 The output can include private addresses from your network. Remove anything you would rather not share.

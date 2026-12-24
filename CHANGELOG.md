@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+SilentDrop is now called Lynceus, after the Greek hero who could see through walls.
+
+- The command is now `lynceus`. If you installed version 1.0.0, install again and delete the old `silentdrop` program.
+- Reports saved by version 1.0.0 still open and can still be compared.
+- New reports are saved in `lynceus-reports` in your home folder.
+
 ## 1.0.0
 
 The first release.
