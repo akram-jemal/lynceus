@@ -210,7 +210,7 @@ func (w *walk) checkDNS(s *Step) {
 	if len(addrs) > 0 {
 		s.Evidence = append(s.Evidence, "Your DNS: "+list(addrs))
 	} else {
-		s.Evidence = append(s.Evidence, "Your DNS: "+dnsWords(f.dns))
+		s.Evidence = append(s.Evidence, "Your DNS "+dnsWords(f.dns))
 	}
 	switch {
 	case f.hasPublic():
@@ -230,7 +230,7 @@ func (w *walk) checkDNS(s *Step) {
 	case f.dns == sinkhole:
 		s.Status, s.Summary = Fail, "Your DNS gave a dead-end address"
 	case f.dns != ok:
-		s.Status, s.Summary = Fail, "Your DNS: "+dnsWords(f.dns)
+		s.Status, s.Summary = Fail, "Your DNS "+dnsWords(f.dns)
 	case all(addrs, tunnelled):
 		s.Status, s.Summary = Pass, "Handled by a VPN or proxy app"
 	default:

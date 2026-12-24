@@ -61,7 +61,7 @@ func ParseTarget(input string) (Target, error) {
 	}
 	ascii, err := idna.Lookup.ToASCII(host)
 	if err != nil || !validHost(ascii) {
-		return Target{}, fmt.Errorf("%q is not a valid website name", input)
+		return Target{}, fmt.Errorf("%q is not a full website name, try something like discord.com", input)
 	}
 	return Target{Name: ascii, Host: ascii, Port: port}, nil
 }
