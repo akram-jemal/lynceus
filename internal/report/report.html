@@ -98,6 +98,7 @@ footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
 <ul class="totals">
   {{with .Totals.Open}}<li><b class="open">{{.}}</b> open</li>{{end}}
   {{with .Totals.Blocked}}<li><b class="blocked">{{.}}</b> blocked</li>{{end}}
+  {{range .Filters}}<li>filter: <b>{{.}}</b></li>{{end}}
   {{with .Totals.Unclear}}<li><b class="unclear">{{.}}</b> unclear</li>{{end}}
   {{with .Totals.Site}}<li><b class="site">{{.}}</b> site fault</li>{{end}}
   {{with .Totals.Local}}<li><b class="local">{{.}}</b> problem on this computer</li>{{end}}

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/akram-jemal/lynceus/internal/catalog"
 	"github.com/akram-jemal/lynceus/internal/diagnose"
 	"github.com/akram-jemal/lynceus/internal/report"
 )
@@ -73,7 +74,8 @@ func TestSitesFromGroupsAndFiles(t *testing.T) {
 	}
 	a := &app{opts: options{file: path}}
 	targets, err := a.sites([]string{"Music"})
-	if err != nil || len(targets) != 6 {
+	music, _ := catalog.Find("music")
+	if err != nil || len(targets) != len(music.Sites)+2 {
 		t.Errorf("got %d targets, %v", len(targets), err)
 	}
 }

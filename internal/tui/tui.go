@@ -16,6 +16,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/akram-jemal/lynceus/internal/catalog"
 	"github.com/akram-jemal/lynceus/internal/diagnose"
@@ -584,7 +585,7 @@ func (m Model) scanView() string {
 			finished = append(finished, r)
 		}
 	}
-	lines = append(lines, "", t.Summary(finished))
+	lines = append(lines, "", ansi.Truncate(t.Summary(finished), width, "…"))
 	if m.left == 0 {
 		if g := t.Grade(report.GradeOf(m.results)); g != "" {
 			lines = append(lines, "", g)

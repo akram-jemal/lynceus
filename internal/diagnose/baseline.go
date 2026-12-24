@@ -63,7 +63,7 @@ func CheckBaseline(ctx context.Context, n *Network) Baseline {
 				} else {
 					bad++
 				}
-				if v := inspectorIn(cert.issuer); v != "" {
+				if v := maker(cert.issuer).name; v != "" {
 					inspector = v
 				}
 			}

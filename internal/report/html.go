@@ -36,7 +36,8 @@ var pageTemplate = template.Must(template.New("report").Funcs(template.FuncMap{
 func (r Report) WriteHTML(w io.Writer) error {
 	return pageTemplate.Execute(w, struct {
 		Report
-		Totals Totals
-		Single bool
-	}{r, Count(r.Results), len(r.Results) == 1})
+		Totals  Totals
+		Filters []string
+		Single  bool
+	}{r, Count(r.Results), Filters(r.Results), len(r.Results) == 1})
 }

@@ -8,14 +8,35 @@ import (
 
 const secondNetwork = "Run the same check on another network, such as a phone hotspot, and use lynceus compare. If it opens there, this network is blocking it."
 
+// blocked is the verdict for a filter that explained itself.
+func (f *findings) blocked(code Code, how string, at StepID) Verdict {
+	host := f.target.Host
+	v := Verdict{Code: code, Title: "Blocked by your network", Why: how,
+		Next: "Ask whoever runs this network to allow " + host + ".", Confidence: Proven, BrokenAt: at}
+	if code == BlockedDNS {
+		v.Title += "'s DNS"
+	}
+	if f.by.name == "" {
+		return v
+	}
+	v.Title = "Blocked by " + f.by.name
+	switch f.by.kind {
+	case provider:
+		v.Why += " The page belongs to " + f.by.name + ", an internet provider. The site itself is not the cause."
+		v.Next = "Only the internet provider can lift this. Its support team can tell you why " + host + " is blocked."
+	case device:
+		v.Why += " It comes from " + f.by.name + ", a security app that usually runs on your own computer."
+		v.Next = "Check the web protection settings of " + f.by.name + "."
+	default:
+		v.Why += " It comes from " + f.by.name + ", a web filter that the network's owner controls."
+	}
+	return v
+}
+
 // decide turns findings into one verdict. Checks run from the most local
 // cause outward, so the network is never blamed for this computer's problems.
 func decide(f *findings, base Baseline) Verdict {
 	host := f.target.Host
-	by := ""
-	if f.vendor != "" {
-		by = " It identifies itself as " + f.vendor + "."
-	}
 	failed := (f.dns != ok && !f.outside) || f.tcp != ok || f.tls != ok || f.http != ok
 
 	if failed && base.Captive {
@@ -34,18 +55,16 @@ func decide(f *findings, base Baseline) Verdict {
 			"Remove the line for " + host + " from the hosts file.", Proven, StepDNS}
 	}
 	if f.dns != ok {
-		return decideDNS(f, base, by)
+		return decideDNS(f, base)
 	}
 	if f.filtered {
-		return Verdict{BlockedPage, "Blocked by your network",
-			"The network answered with its own block page instead of " + host + "." + by,
-			"Ask whoever runs this network to allow " + host + ".", Proven, f.brokenAt()}
+		return f.blocked(BlockedPage, "A block page came back instead of "+host+".", f.brokenAt())
 	}
 	if f.tcp != ok {
 		return decideTCP(f)
 	}
 	if f.tls != ok {
-		return decideTLS(f, base, by)
+		return decideTLS(f, base)
 	}
 	if f.http != ok {
 		return Verdict{NoAnswer, "Connected, but no page came back",
@@ -69,7 +88,7 @@ func (f *findings) brokenAt() StepID {
 	return ""
 }
 
-func decideDNS(f *findings, base Baseline, by string) Verdict {
+func decideDNS(f *findings, base Baseline) Verdict {
 	host := f.target.Host
 	if f.dns == missing && errors.Is(f.publicErr, errNoSuchName) {
 		return Verdict{NotFound, "This site does not exist",
@@ -83,9 +102,7 @@ func decideDNS(f *findings, base Baseline, by string) Verdict {
 	}
 	reachedOutside := f.outside && f.tcp == ok && f.tls == ok
 	if f.filtered {
-		return Verdict{BlockedDNS, "Blocked by your network's DNS",
-			"Your DNS sends " + host + " to a block page." + by,
-			"Ask whoever runs this network to allow " + host + ".", Proven, StepDNS}
+		return f.blocked(BlockedDNS, "Your DNS sends "+host+" to a block page.", StepDNS)
 	}
 	switch f.dns {
 	case missing, sinkhole:
@@ -117,6 +134,11 @@ func decideDNS(f *findings, base Baseline, by string) Verdict {
 			"The address from your DNS does not lead to " + host + ", but the address from public DNS does. The site is fine.",
 			"Ask whoever runs this network about " + host + ", or compare with a different DNS server.", Likely, StepDNS}
 	}
+	if f.outside && f.neutral && (f.tls == reset || f.tls == timedOut) {
+		return Verdict{BlockedTLS, "Blocked by name",
+			"Your DNS gives no answer for " + host + ". By the outside route the server answers, but the connection is cut as soon as the site is named. Two failures that both depend on the name point to a filter.",
+			secondNetwork, Likely, StepDNS}
+	}
 	why := "Your DNS works for other sites but failed to look up " + host + "."
 	if reachedOutside {
 		why += " Public DNS finds it and the real site answers."
@@ -142,7 +164,7 @@ func decideTCP(f *findings) Verdict {
 		secondNetwork, Unsure, StepTCP}
 }
 
-func decideTLS(f *findings, base Baseline, by string) Verdict {
+func decideTLS(f *findings, base Baseline) Verdict {
 	host := f.target.Host
 	switch f.tls {
 	case untrusted, mismatch, expired:
@@ -151,9 +173,9 @@ func decideTLS(f *findings, base Baseline, by string) Verdict {
 				"Secure sites fail when the date or time is wrong, because certificates look expired or not yet valid.",
 				"Set the date and time automatically, then run this again.", Proven, StepTLS}
 		}
-		if f.vendor != "" {
-			return Verdict{Intercepted, "Intercepted by your network",
-				"Something on the network answered in place of " + host + " with its own certificate." + by,
+		if f.by.name != "" {
+			return Verdict{Intercepted, "Intercepted by " + f.by.name,
+				"Something answered in place of " + host + " with its own certificate, which names " + f.by.name + ".",
 				"Do not enter passwords. Ask whoever runs this network about it.", Proven, StepTLS}
 		}
 		if !base.TrustWorks {
@@ -187,8 +209,8 @@ func decideTLS(f *findings, base Baseline, by string) Verdict {
 func decidePage(f *findings) Verdict {
 	host, p := f.target.Host, f.page
 	note := ""
-	if f.vendor != "" {
-		note = " " + f.vendor + " is opening and inspecting the encrypted traffic on the way."
+	if f.by.name != "" {
+		note = " " + f.by.name + " is opening and inspecting the encrypted traffic on the way."
 	} else if f.local {
 		note = " Its certificate comes from this computer's own trust list and not from a public authority, so the traffic may be inspected on the way."
 	}

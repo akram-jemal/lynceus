@@ -148,6 +148,8 @@ type Result struct {
 	MS      int64     `json:"ms"`
 	Steps   []Step    `json:"steps"`
 	Verdict Verdict   `json:"verdict"`
+	// By names the filter responsible for a block, when it identified itself.
+	By string `json:"blocked_by,omitempty"`
 }
 
 // Step returns the step with the given ID, or an empty pending step.

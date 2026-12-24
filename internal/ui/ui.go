@@ -313,6 +313,9 @@ func (t Theme) Summary(results []diagnose.Result) string {
 	add(n.Unclear, "unclear", t.Warn)
 	add(n.Site, "site fault", t.Warn)
 	add(n.Local, "problem on this computer", t.Warn)
+	if by := report.Filters(results); len(by) > 0 {
+		parts = append(parts, t.Muted.Render("filter: ")+t.Text.Render(strings.Join(by, ", ")))
+	}
 	return strings.Join(parts, t.Faint.Render("  ·  "))
 }
 

@@ -55,7 +55,7 @@ type findings struct {
 	tls      failure
 	neutral  bool // the same server answered when asked for a different name
 	issuer   string
-	vendor   string // filtering product seen in a certificate or block page
+	by       filter // seen in a certificate, block page or DNS answer
 	filtered bool   // a block page was served
 	local    bool   // the certificate is trusted here but not by a public authority
 	http     failure
@@ -79,6 +79,9 @@ func (e *Engine) Diagnose(ctx context.Context, t Target, emit func(Step)) Result
 		Name: t.Name, Host: t.Host, Port: t.Port, Address: w.addr,
 		Started: started, MS: time.Since(started).Milliseconds(),
 		Verdict: decide(&w.f, e.Base),
+	}
+	if result.Verdict.Code.Group() == GroupBlocked {
+		result.By = w.f.by.name
 	}
 	for _, id := range StepOrder {
 		s := w.steps[id]
@@ -206,6 +209,9 @@ func (w *walk) checkDNS(s *Step) {
 	} else if f.dns == ok && all(addrs, nowhere) {
 		f.dns = sinkhole
 	}
+	if by := filterAt(first(addrs)); by.name != "" {
+		f.dns, f.by, f.filtered = sinkhole, by, true
+	}
 
 	if len(addrs) > 0 {
 		s.Evidence = append(s.Evidence, "Your DNS: "+list(addrs))
@@ -222,6 +228,9 @@ func (w *walk) checkDNS(s *Step) {
 	default:
 		s.Evidence = append(s.Evidence, "Public DNS: could not be compared")
 	}
+	if f.filtered {
+		s.Evidence = append(s.Evidence, addrs[0].String()+" is the block page of "+f.by.name)
+	}
 	if len(f.hosts) > 0 {
 		s.Evidence = append(s.Evidence, "Hosts file on this computer: "+strings.Join(f.hosts, ", "))
 	}
@@ -236,6 +245,13 @@ func (w *walk) checkDNS(s *Step) {
 	default:
 		s.Status, s.Summary = Pass, "Found at "+addrs[0].String()
 	}
+}
+
+func first(addrs []netip.Addr) netip.Addr {
+	if len(addrs) == 0 {
+		return netip.Addr{}
+	}
+	return addrs[0]
 }
 
 func dnsFailure(err error, addrs []netip.Addr) failure {
@@ -429,7 +445,7 @@ func (w *walk) sideDoor(addr netip.Addr, s *Step) {
 }
 
 func (w *walk) noteBlockPage(p page, s *Step) {
-	vendor, blocked := p.blockPage()
+	by, blocked := p.blockPage()
 	// Sending a public site's visitors to a private address is a block notice.
 	if loc, err := url.Parse(p.header.Get("Location")); err == nil && !blocked {
 		if ip, err := netip.ParseAddr(loc.Hostname()); err == nil && internal(ip) && !all(w.f.public.Addrs, internal) {
@@ -437,13 +453,17 @@ func (w *walk) noteBlockPage(p page, s *Step) {
 		}
 	}
 	if !blocked {
+		if to := p.framed(); to != "" {
+			s.Evidence = append(s.Evidence, "That page is empty except for a frame from "+to)
+		}
 		return
 	}
 	w.f.filtered = true
-	if vendor != "" {
-		w.f.vendor = vendor
-	}
 	line := "The network served a block page"
+	if by.name != "" {
+		w.f.by = by
+		line += " from " + by.name
+	}
 	if p.title != "" {
 		line += ": “" + p.title + "”"
 	}
@@ -469,8 +489,8 @@ func (w *walk) checkTLS(s *Step) {
 	if leaf != nil {
 		f.issuer = leaf.issuer
 		s.Evidence = append(s.Evidence, "Certificate for "+leaf.subject+", issued by "+leaf.issuer)
-		if v := inspectorIn(leaf.issuer); v != "" {
-			f.vendor = v
+		if by := maker(leaf.issuer); by.name != "" {
+			f.by = by
 		}
 	}
 	if fail != ok {
@@ -509,8 +529,8 @@ func (w *walk) checkTLS(s *Step) {
 		return
 	}
 	s.Status, s.Summary, s.Outside = Pass, "Identity confirmed", f.outside
-	if f.vendor != "" && !f.outside && !f.filtered {
-		s.Status, s.Summary = Warn, "Trusted, but opened and re-signed by "+f.vendor
+	if f.by.name != "" && !f.outside && !f.filtered {
+		s.Status, s.Summary = Warn, "Trusted, but opened and re-signed by "+f.by.name
 	} else if leaf != nil && !leaf.public && !f.outside {
 		f.local = true
 		s.Evidence = append(s.Evidence, "Trusted by a certificate installed on this computer, not by a public authority")
@@ -619,7 +639,7 @@ func (w *walk) checkHTTP(s *Step) {
 	if host := p.url.Hostname(); host != f.target.Host {
 		s.Evidence = append(s.Evidence, "Redirected to "+clean(host, 80))
 	}
-	if f.local || f.vendor != "" {
+	if f.local || f.by.name != "" {
 		w.noteBlockPage(p, s)
 	}
 	switch {

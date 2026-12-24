@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/akram-jemal/lynceus/internal/diagnose"
@@ -142,6 +143,17 @@ func writeFile(path string, write func(io.Writer) error) error {
 		return err
 	}
 	return errors.Join(write(f), f.Close())
+}
+
+// Filters names every filter that identified itself, in order of appearance.
+func Filters(results []diagnose.Result) []string {
+	var names []string
+	for _, r := range results {
+		if r.By != "" && !slices.Contains(names, r.By) {
+			names = append(names, r.By)
+		}
+	}
+	return names
 }
 
 // Change is one site's difference between two reports.

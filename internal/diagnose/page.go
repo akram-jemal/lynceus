@@ -9,51 +9,6 @@ import (
 	"unicode"
 )
 
-// inspectors maps text found in certificates and block pages to products.
-var inspectors = []struct{ needle, name string }{
-	{"fortinet", "Fortinet FortiGate"},
-	{"fortigate", "Fortinet FortiGate"},
-	{"fortiguard", "Fortinet FortiGuard"},
-	{"zscaler", "Zscaler"},
-	{"palo alto networks", "Palo Alto Networks"},
-	{"cisco umbrella", "Cisco Umbrella"},
-	{"opendns", "Cisco Umbrella"},
-	{"netskope", "Netskope"},
-	{"sophos", "Sophos"},
-	{"sonicwall", "SonicWall"},
-	{"watchguard", "WatchGuard"},
-	{"blue coat", "Symantec Blue Coat"},
-	{"bluecoat", "Symantec Blue Coat"},
-	{"forcepoint", "Forcepoint"},
-	{"websense", "Forcepoint"},
-	{"barracuda", "Barracuda"},
-	{"lightspeed systems", "Lightspeed Systems"},
-	{"securly", "Securly"},
-	{"goguardian", "GoGuardian"},
-	{"smoothwall", "Smoothwall"},
-	{"contentkeeper", "ContentKeeper"},
-	{"iboss", "iboss"},
-	{"untangle", "Untangle"},
-	{"squid", "Squid proxy"},
-	{"mitmproxy", "mitmproxy"},
-	{"kaspersky", "Kaspersky"},
-	{"eset ssl filter", "ESET"},
-	{"avast", "Avast"},
-	{"bitdefender", "Bitdefender"},
-	{"adguard", "AdGuard"},
-	{"pi-hole", "Pi-hole"},
-}
-
-func inspectorIn(text string) string {
-	text = strings.ToLower(text)
-	for _, i := range inspectors {
-		if strings.Contains(text, i.needle) {
-			return i.name
-		}
-	}
-	return ""
-}
-
 var (
 	blockTitles = []string{
 		"web page blocked", "website blocked", "site blocked", "page blocked", "access blocked",
@@ -91,6 +46,7 @@ type page struct {
 	heading  string
 	text     string
 	password bool
+	sends    []string // addresses that the page loads or moves to by itself
 }
 
 func readPage(status int, header http.Header, u *url.URL, body []byte) page {
@@ -99,6 +55,9 @@ func readPage(status int, header http.Header, u *url.URL, body []byte) page {
 	p.password = password.MatchString(html)
 	if m := titleTag.FindStringSubmatch(html); m != nil {
 		p.title = clean(anyTag.ReplaceAllString(m[1], " "), 90)
+	}
+	for _, m := range sender.FindAllStringSubmatch(html, 8) {
+		p.sends = append(p.sends, m[1])
 	}
 	html = invisible.ReplaceAllString(html, " ")
 	if m := headTag.FindStringSubmatch(html); m != nil {
@@ -109,19 +68,22 @@ func readPage(status int, header http.Header, u *url.URL, body []byte) page {
 }
 
 // blockPage reports whether a page is a network filter's notice, and names the
-// product if it identifies itself. An article that merely mentions blocking
-// must not match, so a title or a vendor has to support the wording.
-func (p page) blockPage() (vendor string, blocked bool) {
+// filter if it identifies itself. An article that merely mentions blocking
+// must not match, so a title or a known filter has to support the wording.
+func (p page) blockPage() (by filter, blocked bool) {
 	if strings.HasPrefix(strings.ToUpper(p.header.Get("X-Squid-Error")), "ERR_ACCESS_DENIED") {
-		return "Squid proxy", true
+		return filter{"Squid proxy", product}, true
+	}
+	if by = p.notice(); by.name != "" {
+		return by, true
 	}
 	title := strings.ToLower(p.title + " " + p.heading)
-	vendor = inspectorIn(p.text + " " + title)
+	by = maker(p.text + " " + title)
 	titled, worded := containsAny(title, blockTitles), containsAny(p.text, blockPhrases)
-	if (titled && (worded || vendor != "")) || (worded && vendor != "" && len(p.text) < 6000) {
-		return vendor, true
+	if (titled && (worded || by.name != "")) || (worded && by.name != "" && len(p.text) < 6000) {
+		return by, true
 	}
-	return "", false
+	return filter{}, false
 }
 
 func (p page) challenge() bool {

@@ -70,6 +70,14 @@ func TestVerdicts(t *testing.T) {
 				return sniFilter{c}, err
 			}
 		}, BlockedTLS, Likely, StepTLS},
+		{"DNS silent and SNI filter", func(l *lab) {
+			l.system = func(h string) ([]netip.Addr, error) { return nil, &net.DNSError{IsTimeout: true, Name: h} }
+			dial := l.ports[realIP+":443"]
+			l.ports[realIP+":443"] = func() (net.Conn, error) {
+				c, err := dial()
+				return sniFilter{c}, err
+			}
+		}, BlockedTLS, Likely, StepDNS},
 		{"flaky first handshake", func(l *lab) {
 			dial, calls := l.ports[realIP+":443"], 0
 			l.ports[realIP+":443"] = func() (net.Conn, error) {
@@ -124,6 +132,64 @@ func TestVerdicts(t *testing.T) {
 			}
 			if len(r.Steps) != 4 {
 				t.Errorf("got %d steps, want 4", len(r.Steps))
+			}
+		})
+	}
+}
+
+// providerPage is what one internet provider really serves on port 80: a page
+// without a word on it, that frames the notice from another address.
+const providerPage = `<html><head><title></title></head><body scroll=no><iframe src="https://safe.etisalat.ae/` +
+	`?accessurl=bmV3cy5leGFtcGxl&ipaddr=192.0.2.1" width=100% height=100%></iframe></body></html>`
+
+func TestFiltersAreNamed(t *testing.T) {
+	cutByName := func(l *lab) {
+		dial := l.ports[realIP+":443"]
+		l.ports[realIP+":443"] = func() (net.Conn, error) {
+			c, err := dial()
+			return sniFilter{c}, err
+		}
+	}
+	port80 := func(status int, body string, headers ...string) func(*lab) {
+		return func(l *lab) {
+			cutByName(l)
+			l.ports[realIP+":80"] = l.serve(respond(status, body, headers...))
+		}
+	}
+	tests := []struct {
+		name  string
+		setup func(*lab)
+		code  Code
+		by    string
+	}{
+		{"provider in a frame", port80(200, providerPage), BlockedPage, "e& (Etisalat)"},
+		{"provider in a redirect", port80(302, "", "Location", "http://lighthouse.du.ae/index2.php?ucat=1"), BlockedPage, "du"},
+		{"product in a redirect", port80(302, "", "Location", "https://gateway.zscaler.net:443/auT?origurl=x"), BlockedPage, "Zscaler"},
+		{"product by its path", port80(302, "", "Location", "http://10.0.0.1:15871/cgi-bin/blockpage.cgi?ws=1"), BlockedPage, "Forcepoint"},
+		{"product in the text", port80(403, fortiPage), BlockedPage, "Fortinet FortiGuard"},
+		{"private address without a name", port80(302, "", "Location", "http://10.0.0.1/denied"), BlockedPage, ""},
+		{"filter's address inside a query", port80(302, "", "Location", "https://news.example/?from=safe.etisalat.ae"), BlockedTLS, ""},
+		{"article that links to a filter", port80(200, `<p>Read <a href="https://safe.etisalat.ae/">this</a></p>`), BlockedTLS, ""},
+		{"frame from an unknown site", port80(200, `<iframe src="https://other.example/?ip=192.0.2.1"></iframe>`), BlockedTLS, ""},
+		{"Umbrella by its address", func(l *lab) { l.system = finds("146.112.61.106") }, BlockedDNS, "Cisco Umbrella"},
+		{"open site", func(*lab) {}, Reachable, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			l := newLab(t)
+			tt.setup(l)
+			r := l.diagnose()
+			if r.Verdict.Code != tt.code || r.By != tt.by {
+				t.Errorf("got %s by %q, want %s by %q\n%+v", r.Verdict.Code, r.By, tt.code, tt.by, r.Steps)
+			}
+			if tt.by != "" && !strings.Contains(r.Verdict.Title, tt.by) {
+				t.Errorf("the title does not name the filter: %q", r.Verdict.Title)
+			}
+			for _, s := range r.Steps {
+				if e := strings.Join(s.Evidence, " "); strings.Contains(e, "192.0.2.1") {
+					t.Errorf("the reader's address leaked into the evidence: %s", e)
+				}
 			}
 		})
 	}
