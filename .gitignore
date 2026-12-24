@@ -1,0 +1,13 @@
+# Builds
+/silentdrop
+/dist/
+*.exe
+coverage.out
+
+# Reports
+/silentdrop-reports/
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/
