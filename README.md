@@ -10,7 +10,7 @@
 [![Release](https://img.shields.io/github/v/release/akram-jemal/lynceus?color=black)](https://github.com/akram-jemal/lynceus/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-[Install](#install) · [What you can do](#what-you-can-do) · [Verdicts](#clear-answers) · [Privacy](#private-by-design) · [Guide](docs/guide.md)
+[Install](#install) · [Start here](#start-here) · [What you can do](#what-you-can-do) · [Verdicts](#clear-answers) · [Privacy](#private-by-design) · [Guide](docs/guide.md)
 
 <img src="assets/demo.svg" alt="Lynceus checks reddit.com, finds that the network's DNS is blocking it, and proves that the site itself is fine" width="820">
 
@@ -24,13 +24,15 @@
 
 ## Install
 
-**With Homebrew**
+It is one small program. There is nothing to configure, no account, and no admin password.
+
+**Mac or Linux with [Homebrew](https://brew.sh)**
 
 ```sh
 brew install akram-jemal/tap/lynceus
 ```
 
-**macOS and Linux without Homebrew**
+**Mac or Linux without Homebrew**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/akram-jemal/lynceus/main/scripts/install.sh | sh
@@ -38,7 +40,9 @@ curl -fsSL https://raw.githubusercontent.com/akram-jemal/lynceus/main/scripts/in
 
 **Windows**
 
-Download the zip file from the [latest release](https://github.com/akram-jemal/lynceus/releases/latest), unpack it and run `lynceus.exe`.
+1. Download the Windows zip file from the [latest release](https://github.com/akram-jemal/lynceus/releases/latest). Most computers need `amd64`.
+2. Unpack it, then open a terminal in that folder.
+3. Run `.\lynceus.exe`
 
 **With Go**
 
@@ -46,7 +50,50 @@ Download the zip file from the [latest release](https://github.com/akram-jemal/l
 go install github.com/akram-jemal/lynceus@latest
 ```
 
-It is one small program. There is nothing to configure, no account, and no admin password.
+<details>
+<summary><b>"Command not found"?</b></summary>
+
+<br>
+
+The install script puts Lynceus in `~/.local/bin`. If your terminal does not look there yet, run this once, then open a new terminal window.
+
+On a Mac:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+On most Linux systems:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+```
+
+</details>
+
+<details>
+<summary><b>Update or remove it</b></summary>
+
+<br>
+
+| Installed with | Update | Remove |
+| --- | --- | --- |
+| Homebrew | `brew upgrade lynceus` | `brew uninstall lynceus` |
+| The script | Run the install command again | `rm ~/.local/bin/lynceus` |
+| Windows zip | Download the new zip file | Delete the folder |
+| Go | Run the install command again | `rm "$(go env GOPATH)/bin/lynceus"` |
+
+Use one way of installing. With two copies, your terminal may keep opening the older one. `lynceus --version` shows which one you have.
+
+</details>
+
+## Start here
+
+```sh
+lynceus
+```
+
+Type a website and press `enter`, or press `tab` to pick a group. When the result is in, press `e` for the evidence, `s` for a report page or `c` for a picture to share. `esc` goes back.
 
 ## What you can do
 
@@ -56,16 +103,12 @@ It is one small program. There is nothing to configure, no account, and no admin
 lynceus discord.com
 ```
 
-**Open the full app** and explore from there
-
-```sh
-lynceus
-```
-
 **Grade a whole network.** Check 58 popular sites, or your own list, and get a grade from A to F. Lynceus knows 136 sites in eleven groups, from news and school to AI and privacy.
 
 ```sh
 lynceus scan popular
+lynceus scan all
+lynceus scan -f my-sites.txt
 ```
 
 <img src="assets/scan.svg" alt="A scan of twelve social sites with one blocked and a network grade of B" width="720">
@@ -94,10 +137,12 @@ lynceus scan popular --label School --open
 
 <img src="assets/report.png" alt="A Lynceus report page showing a blocked website and the evidence" width="620">
 
-**Compare two networks.** Run it at home and at school, then see exactly what one of them blocks.
+**Compare two networks.** Run a scan on each one, then see exactly what one of them blocks.
 
 ```sh
-lynceus compare home.json school.json
+lynceus scan popular --label Home --save home
+lynceus scan popular --label School --save school
+lynceus compare home/*.json school/*.json
 ```
 
 **Learn as you go.** Add `--learn` to see what each step means and the commands a network engineer would type. It is handy if you are studying for the CCNA.
