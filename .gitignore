@@ -11,3 +11,6 @@ coverage.out
 .DS_Store
 .idea/
 .vscode/
+
+# Written by tools/demo next to the README pictures
+/assets/sample-report.html
