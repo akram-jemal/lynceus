@@ -28,26 +28,26 @@ func NewTheme(dark bool) Theme {
 	c := func(light, dark string) color.Color { return pick(lipgloss.Color(light), lipgloss.Color(dark)) }
 	fg := func(c color.Color) lipgloss.Style { return lipgloss.NewStyle().Foreground(c) }
 	t := Theme{
-		brand: c("#0B8F68", "#5BE3B0"), good: c("#0B8F68", "#5BE3B0"), warn: c("#9A6400", "#F4C86A"),
-		bad: c("#C42B3F", "#FF7A85"), faint: c("#B4C0BE", "#3C4C50"),
+		brand: c("#000000", "#FFFFFF"), good: c("#0B8F68", "#5BE3B0"), warn: c("#9A6400", "#F4C86A"),
+		bad: c("#C42B3F", "#FF7A85"), faint: c("#BDBDBD", "#4A4A4A"),
 	}
 	t.Brand, t.Good, t.Warn, t.Bad, t.Faint = fg(t.brand), fg(t.good), fg(t.warn), fg(t.bad), fg(t.faint)
-	t.Text = fg(c("#14211F", "#E6F2EF"))
-	t.Muted = fg(c("#5C6B69", "#8FA5A3"))
+	t.Text = fg(c("#1A1A1A", "#EDEDED"))
+	t.Muted = fg(c("#666666", "#9A9A9A"))
 	return t
 }
 
-// Logo is the mark and name.
+// Logo is the watchman in his helmet, and the name.
 func (t Theme) Logo(version string) string {
 	name := t.Text.Bold(true).Render("Lynceus")
 	if version != "" {
 		name += t.Muted.Render("  " + version)
 	}
 	return strings.Join([]string{
-		t.Brand.Render("▀▀▀▀▀▀▀▀▀"),
-		t.Brand.Render("▀▀▀▀▀▀▀  ") + "   " + name,
-		t.Brand.Render("▀▀▀▀     ") + "   " + t.Muted.Render(Motto),
-		t.Brand.Render("▀▀       "),
+		t.Brand.Render("  ▗▟█▙▖  "),
+		t.Brand.Render("▄▄█████▄▄") + "   " + name,
+		t.Brand.Render("  ▌● ●▐  ") + "   " + t.Muted.Render(Motto),
+		t.Brand.Render("  ▝███▘  "),
 	}, "\n")
 }
 
