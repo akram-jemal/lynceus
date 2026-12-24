@@ -17,10 +17,10 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/akram-jemal/silentdrop/internal/catalog"
-	"github.com/akram-jemal/silentdrop/internal/diagnose"
-	"github.com/akram-jemal/silentdrop/internal/report"
-	"github.com/akram-jemal/silentdrop/internal/ui"
+	"github.com/akram-jemal/lynceus/internal/catalog"
+	"github.com/akram-jemal/lynceus/internal/diagnose"
+	"github.com/akram-jemal/lynceus/internal/report"
+	"github.com/akram-jemal/lynceus/internal/ui"
 )
 
 const (
@@ -437,9 +437,9 @@ func OpenFile(path string) error {
 // DefaultSaveDir is a visible folder in the user's home.
 func DefaultSaveDir() string {
 	if dir, err := os.UserHomeDir(); err == nil {
-		return filepath.Join(dir, "silentdrop-reports")
+		return filepath.Join(dir, "lynceus-reports")
 	}
-	return "silentdrop-reports"
+	return "lynceus-reports"
 }
 
 func (m Model) column() int { return max(min(m.width-4, maxWidth), 24) }
@@ -477,7 +477,7 @@ func (m Model) View() tea.View {
 	block = margin + strings.ReplaceAll(block, "\n", "\n"+margin)
 	v := tea.NewView("\n" + block)
 	v.AltScreen = true
-	v.WindowTitle = "SilentDrop"
+	v.WindowTitle = "Lynceus"
 	return v
 }
 

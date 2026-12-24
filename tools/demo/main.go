@@ -26,9 +26,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/akram-jemal/silentdrop/internal/diagnose"
-	"github.com/akram-jemal/silentdrop/internal/report"
-	"github.com/akram-jemal/silentdrop/internal/tui"
+	"github.com/akram-jemal/lynceus/internal/diagnose"
+	"github.com/akram-jemal/lynceus/internal/report"
+	"github.com/akram-jemal/lynceus/internal/tui"
 )
 
 const (
@@ -154,7 +154,7 @@ func size() (w, h float64) { return columns*cellW + 2*pad, lines*cellH + 2*pad +
 
 func open(style string) string {
 	w, h := size()
-	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" role="img" aria-label="SilentDrop running in a terminal">`+
+	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" role="img" aria-label="Lynceus running in a terminal">`+
 		`<style>text{font:14.6px ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;white-space:pre}.b{font-weight:700}%s</style>`+
 		`<rect width="%g" height="%g" rx="14" fill="#0d171c"/>`+
 		`<g fill="#2b3b41"><circle cx="24" cy="22" r="6"/><circle cx="44" cy="22" r="6"/><circle cx="64" cy="22" r="6"/></g>`, w, h, style, w, h)

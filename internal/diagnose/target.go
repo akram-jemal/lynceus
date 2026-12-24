@@ -47,7 +47,7 @@ func ParseTarget(input string) (Target, error) {
 	if u.Scheme != "https" && u.Scheme != "http" {
 		return Target{}, fmt.Errorf("%q is not a web address, use a name like discord.com", input)
 	}
-	// SilentDrop always checks the secure site, which is what browsers prefer.
+	// Lynceus always checks the secure site, which is what browsers prefer.
 	port := u.Port()
 	if port == "" || (u.Scheme == "http" && port == "80") {
 		port = "443"

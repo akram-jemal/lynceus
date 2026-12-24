@@ -9,8 +9,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/akram-jemal/silentdrop/internal/diagnose"
-	"github.com/akram-jemal/silentdrop/internal/report"
+	"github.com/akram-jemal/lynceus/internal/diagnose"
+	"github.com/akram-jemal/lynceus/internal/report"
 )
 
 // Motto is the project's tagline.
@@ -39,7 +39,7 @@ func NewTheme(dark bool) Theme {
 
 // Logo is the mark and name.
 func (t Theme) Logo(version string) string {
-	name := t.Text.Bold(true).Render("SilentDrop")
+	name := t.Text.Bold(true).Render("Lynceus")
 	if version != "" {
 		name += t.Muted.Render("  " + version)
 	}

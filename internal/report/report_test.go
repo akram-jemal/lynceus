@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/akram-jemal/silentdrop/internal/diagnose"
+	"github.com/akram-jemal/lynceus/internal/diagnose"
 )
 
 func result(name string, code diagnose.Code) diagnose.Result {
@@ -72,7 +72,7 @@ func TestSaveAndLoad(t *testing.T) {
 }
 
 func TestLoadRejectsOtherFiles(t *testing.T) {
-	for name, content := range map[string]string{"text": "hello", "json": "{}", "newer": `{"silentdrop_report": 99}`} {
+	for name, content := range map[string]string{"text": "hello", "json": "{}", "newer": `{"lynceus_report": 99}`} {
 		path := filepath.Join(t.TempDir(), name)
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
@@ -80,6 +80,16 @@ func TestLoadRejectsOtherFiles(t *testing.T) {
 		if _, err := Load(path); err == nil {
 			t.Errorf("%s was accepted", name)
 		}
+	}
+}
+
+func TestLoadReadsReportsFromBeforeTheRename(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.json")
+	if err := os.WriteFile(path, []byte(`{"silentdrop_report": 1, "label": "School"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if r, err := Load(path); err != nil || r.Label != "School" {
+		t.Errorf("got %+v, %v", r, err)
 	}
 }
 

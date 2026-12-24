@@ -1,5 +1,5 @@
 name: Wrong verdict
-description: SilentDrop blamed the wrong thing
+description: Lynceus blamed the wrong thing
 labels: [bug]
 body:
   - type: input
@@ -20,7 +20,7 @@ body:
     id: output
     attributes:
       label: Output
-      description: Paste the output of `silentdrop WEBSITE --evidence`. Remove private addresses if you prefer.
+      description: Paste the output of `lynceus WEBSITE --evidence`. Remove private addresses if you prefer.
       render: text
     validations:
       required: true

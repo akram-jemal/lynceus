@@ -1,12 +1,12 @@
 #!/bin/sh
-# Install the latest SilentDrop on macOS or Linux.
+# Install the latest Lynceus on macOS or Linux.
 #
-#   SILENTDROP_DIR   where to put the program (default: ~/.local/bin)
+#   LYNCEUS_DIR   where to put the program (default: ~/.local/bin)
 set -eu
 
 main() {
-  url=${SILENTDROP_URL:-https://github.com/akram-jemal/silentdrop/releases/latest/download}
-  dir=${SILENTDROP_DIR:-$HOME/.local/bin}
+  url=${LYNCEUS_URL:-https://github.com/akram-jemal/lynceus/releases/latest/download}
+  dir=${LYNCEUS_DIR:-$HOME/.local/bin}
 
   case $(uname -s) in
     Darwin) os=darwin ;;
@@ -19,10 +19,10 @@ main() {
     *) fail "there is no build for $(uname -m)" ;;
   esac
 
-  file=silentdrop_${os}_$arch.tar.gz
+  file=lynceus_${os}_$arch.tar.gz
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
-  echo "Downloading SilentDrop for $os $arch"
+  echo "Downloading Lynceus for $os $arch"
   curl -fsSL "$url/$file" -o "$tmp/$file" || fail "the download failed"
   curl -fsSL "$url/checksums.txt" -o "$tmp/checksums.txt" || fail "the checksum download failed"
 
@@ -34,18 +34,18 @@ main() {
   fi
   [ -n "$want" ] && [ "$want" = "$got" ] || fail "the download does not match its checksum"
 
-  tar -xzf "$tmp/$file" -C "$tmp" silentdrop
+  tar -xzf "$tmp/$file" -C "$tmp" lynceus
   mkdir -p "$dir"
-  install -m 755 "$tmp/silentdrop" "$dir/silentdrop"
-  echo "Installed to $dir/silentdrop"
+  install -m 755 "$tmp/lynceus" "$dir/lynceus"
+  echo "Installed to $dir/lynceus"
   case ":$PATH:" in
-    *":$dir:"*) echo "Run: silentdrop" ;;
-    *) echo "Add $dir to your PATH, or run: $dir/silentdrop" ;;
+    *":$dir:"*) echo "Run: lynceus" ;;
+    *) echo "Add $dir to your PATH, or run: $dir/lynceus" ;;
   esac
 }
 
 fail() {
-  echo "silentdrop: $1" >&2
+  echo "lynceus: $1" >&2
   exit 1
 }
 

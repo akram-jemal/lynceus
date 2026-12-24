@@ -128,7 +128,7 @@ func CheckBaseline(ctx context.Context, n *Network) Baseline {
 	}
 	for _, name := range []string{"HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"} {
 		if os.Getenv(name) != "" {
-			b.Checks = append(b.Checks, BaselineCheck{"Proxy", Warn, "A proxy is set. SilentDrop tests the direct path instead"})
+			b.Checks = append(b.Checks, BaselineCheck{"Proxy", Warn, "A proxy is set. Lynceus tests the direct path instead"})
 			break
 		}
 	}

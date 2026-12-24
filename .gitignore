@@ -1,11 +1,11 @@
 # Builds
-/silentdrop
+/lynceus
 /dist/
 *.exe
 coverage.out
 
 # Reports
-/silentdrop-reports/
+/lynceus-reports/
 
 # Editors and systems
 .DS_Store

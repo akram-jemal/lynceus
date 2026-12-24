@@ -16,11 +16,11 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/term"
 
-	"github.com/akram-jemal/silentdrop/internal/catalog"
-	"github.com/akram-jemal/silentdrop/internal/diagnose"
-	"github.com/akram-jemal/silentdrop/internal/report"
-	"github.com/akram-jemal/silentdrop/internal/tui"
-	"github.com/akram-jemal/silentdrop/internal/ui"
+	"github.com/akram-jemal/lynceus/internal/catalog"
+	"github.com/akram-jemal/lynceus/internal/diagnose"
+	"github.com/akram-jemal/lynceus/internal/report"
+	"github.com/akram-jemal/lynceus/internal/tui"
+	"github.com/akram-jemal/lynceus/internal/ui"
 )
 
 // Exit codes, so scripts can tell results apart.
@@ -35,16 +35,16 @@ const (
 // version is set when a release is built.
 var version = ""
 
-const usage = `SilentDrop finds out why a website will not open.
+const usage = `Lynceus finds out why a website will not open.
 
 Usage:
-  silentdrop                         open the app
-  silentdrop discord.com             check one website
-  silentdrop x.com reddit.com        check several
-  silentdrop scan popular            check a group
-  silentdrop scan -f sites.txt       check your own list
-  silentdrop compare a.json b.json   compare two saved reports
-  silentdrop doctor                  check this computer only
+  lynceus                         open the app
+  lynceus discord.com             check one website
+  lynceus x.com reddit.com        check several
+  lynceus scan popular            check a group
+  lynceus scan -f sites.txt       check your own list
+  lynceus compare a.json b.json   compare two saved reports
+  lynceus doctor                  check this computer only
 
 Groups:
   %s
@@ -95,7 +95,7 @@ func Main(args []string, in, out, errOut *os.File) int {
 	case err != nil:
 		return a.fail(err)
 	case a.opts.version:
-		fmt.Fprintln(a.out, "silentdrop "+buildVersion())
+		fmt.Fprintln(a.out, "lynceus "+buildVersion())
 		return exitOK
 	}
 	if len(rest) == 0 && a.opts.file == "" {
@@ -148,13 +148,13 @@ func (a *app) help(w io.Writer) {
 }
 
 func (a *app) fail(err error) int {
-	fmt.Fprintln(a.err, "silentdrop: "+err.Error())
+	fmt.Fprintln(a.err, "lynceus: "+err.Error())
 	return exitUsage
 }
 
 // parse accepts options before and after the arguments.
 func (a *app) parse(args []string) ([]string, error) {
-	f := flag.NewFlagSet("silentdrop", flag.ContinueOnError)
+	f := flag.NewFlagSet("lynceus", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
 	o := &a.opts
 	toggle := func(p *bool, names ...string) {
@@ -329,7 +329,7 @@ func (a *app) doctor(ctx context.Context) int {
 
 func (a *app) compare(paths []string) int {
 	if len(paths) != 2 {
-		return a.fail(errors.New("compare needs two saved reports, for example: silentdrop compare home.json school.json"))
+		return a.fail(errors.New("compare needs two saved reports, for example: lynceus compare home.json school.json"))
 	}
 	first, err := report.Load(paths[0])
 	if err != nil {

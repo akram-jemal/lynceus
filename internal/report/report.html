@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>{{if .Single}}{{(index .Results 0).Name}} · {{end}}SilentDrop report</title>
+<title>{{if .Single}}{{(index .Results 0).Name}} · {{end}}Lynceus report</title>
 <style>
 :root {
   --bg: #f5f8f7; --card: #fff; --ink: #10201d; --muted: #566865; --line: #dbe4e2;
@@ -83,7 +83,7 @@ footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
 <main>
 <header>
   <svg viewBox="0 0 34 32" aria-hidden="true"><path d="M0 0h34v6H0zM0 8.5h26v6H0zM0 17h16v6H0zM0 25.5h6v6H0z"/></svg>
-  <b>SilentDrop</b>
+  <b>Lynceus</b>
   <span>{{.Label}}<br><time datetime="{{.Created.Format "2006-01-02T15:04:05Z07:00"}}">{{.Created.Format "2 January 2006, 15:04"}}</time></span>
 </header>
 
@@ -135,7 +135,7 @@ footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
 <div class="card computer">
   {{range .Baseline.Checks}}<div class="step"><b class="{{.Status}}-text">{{icon .Status}}</b><b>{{.Name}}</b><span>{{.Detail}}</span></div>{{end}}
 </div>
-<footer>Made with SilentDrop {{.Version}}. Results describe one network at one moment.</footer>
+<footer>Made with Lynceus {{.Version}}. Results describe one network at one moment.</footer>
 </main>
 </body>
 </html>

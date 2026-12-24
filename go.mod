@@ -1,4 +1,4 @@
-module github.com/akram-jemal/silentdrop
+module github.com/akram-jemal/lynceus
 
 go 1.27.5
 

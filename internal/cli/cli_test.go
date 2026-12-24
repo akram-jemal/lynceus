@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/akram-jemal/silentdrop/internal/diagnose"
-	"github.com/akram-jemal/silentdrop/internal/report"
+	"github.com/akram-jemal/lynceus/internal/diagnose"
+	"github.com/akram-jemal/lynceus/internal/report"
 )
 
-func silentdrop(t *testing.T, args ...string) (code int, out, errOut string) {
+func lynceus(t *testing.T, args ...string) (code int, out, errOut string) {
 	t.Helper()
 	dir := t.TempDir()
 	open := func(name string) *os.File {
@@ -43,7 +43,7 @@ func TestOfflineCommands(t *testing.T) {
 		{nil, exitOK, "Usage:", ""},
 		{[]string{"--help"}, exitOK, "popular, social", ""},
 		{[]string{"help"}, exitOK, "Usage:", ""},
-		{[]string{"--version"}, exitOK, "silentdrop ", ""},
+		{[]string{"--version"}, exitOK, "lynceus ", ""},
 		{[]string{"--nope"}, exitUsage, "", "not defined"},
 		{[]string{"scan"}, exitUsage, "", "name a group"},
 		{[]string{"discord"}, exitUsage, "", "not a full website name"},
@@ -51,7 +51,7 @@ func TestOfflineCommands(t *testing.T) {
 		{[]string{"compare", "one.json"}, exitUsage, "", "two saved reports"},
 	}
 	for _, tt := range tests {
-		code, out, errOut := silentdrop(t, tt.args...)
+		code, out, errOut := lynceus(t, tt.args...)
 		if code != tt.code || !strings.Contains(out, tt.out) || !strings.Contains(errOut, tt.err) {
 			t.Errorf("%v: code %d\nout: %s\nerr: %s", tt.args, code, out, errOut)
 		}
@@ -87,7 +87,7 @@ func TestCompareCommand(t *testing.T) {
 		}
 		return data
 	}
-	code, out, _ := silentdrop(t, "compare", save("Home", diagnose.Reachable), save("School", diagnose.NoAnswer))
+	code, out, _ := lynceus(t, "compare", save("Home", diagnose.Reachable), save("School", diagnose.NoAnswer))
 	if code != exitOK || !strings.Contains(out, "Blocked on School") || strings.Contains(out, "\x1b[") {
 		t.Errorf("code %d\n%s", code, out)
 	}

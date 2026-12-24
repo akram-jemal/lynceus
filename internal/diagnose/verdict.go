@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-const secondNetwork = "Run the same check on another network, such as a phone hotspot, and use silentdrop compare. If it opens there, this network is blocking it."
+const secondNetwork = "Run the same check on another network, such as a phone hotspot, and use lynceus compare. If it opens there, this network is blocking it."
 
 // decide turns findings into one verdict. Checks run from the most local
 // cause outward, so the network is never blamed for this computer's problems.

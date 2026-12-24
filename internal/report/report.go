@@ -10,14 +10,14 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/akram-jemal/silentdrop/internal/diagnose"
+	"github.com/akram-jemal/lynceus/internal/diagnose"
 )
 
 const format = 1
 
 // Report is a saved set of diagnoses from one network.
 type Report struct {
-	Format   int               `json:"silentdrop_report"`
+	Format   int               `json:"lynceus_report"`
 	Version  string            `json:"version"`
 	Label    string            `json:"label"`
 	Created  time.Time         `json:"created"`
@@ -105,11 +105,20 @@ func Load(path string) (Report, error) {
 	if err != nil {
 		return r, err
 	}
-	if err := json.Unmarshal(data, &r); err != nil || r.Format == 0 {
-		return r, fmt.Errorf("%s is not a SilentDrop report", path)
+	err = json.Unmarshal(data, &r)
+	if err == nil && r.Format == 0 {
+		// Version 1.0.0 had another name and used it for this field.
+		var old struct {
+			Format int `json:"silentdrop_report"`
+		}
+		err = json.Unmarshal(data, &old)
+		r.Format = old.Format
+	}
+	if err != nil || r.Format == 0 {
+		return r, fmt.Errorf("%s is not a Lynceus report", path)
 	}
 	if r.Format > format {
-		return r, errors.New(path + " was saved by a newer version of SilentDrop")
+		return r, errors.New(path + " was saved by a newer version of Lynceus")
 	}
 	return r, nil
 }
@@ -119,7 +128,7 @@ func (r Report) Save(dir string) (page, data string, err error) {
 	if err = os.MkdirAll(dir, 0o755); err != nil {
 		return "", "", err
 	}
-	base := filepath.Join(dir, "silentdrop-"+r.Created.Format("2006-01-02-150405"))
+	base := filepath.Join(dir, "lynceus-"+r.Created.Format("2006-01-02-150405"))
 	page, data = base+".html", base+".json"
 	if err = writeFile(page, r.WriteHTML); err != nil {
 		return "", "", err
