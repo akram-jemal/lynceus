@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>{{if .Single}}{{(index .Results 0).Name}} · {{end}}SilentDrop report</title>
+<style>
+:root {
+  --bg: #f5f8f7; --card: #fff; --ink: #10201d; --muted: #566865; --line: #dbe4e2;
+  --open: #0b7f5d; --blocked: #bf2a3d; --other: #8d5b00;
+  --open-bg: #e2f5ee; --blocked-bg: #fdebed; --other-bg: #fbf1dc;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1519; --card: #132026; --ink: #e8f3f0; --muted: #93a8a5; --line: #24353b;
+    --open: #5be3b0; --blocked: #ff7a85; --other: #f4c86a;
+    --open-bg: #123129; --blocked-bg: #381c23; --other-bg: #332a17;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 800px; margin: 0 auto; padding: 40px 20px 64px; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+header svg { width: 34px; height: 32px; fill: #33c792; flex: none; }
+header b { font-size: 19px; letter-spacing: -.01em; }
+header span { margin-left: auto; color: var(--muted); font-size: 14px; text-align: right; }
+h1 { font-size: 32px; line-height: 1.2; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+.hero { display: flex; gap: 24px; align-items: center; margin-bottom: 28px; }
+.hero p { margin: 6px 0 0; color: var(--muted); }
+.grade { flex: none; width: 92px; height: 92px; border-radius: 20px; display: grid; place-items: center; font-size: 54px; font-weight: 750; line-height: 1; }
+.open { color: var(--open); } .blocked { color: var(--blocked); } .site, .unclear, .local { color: var(--other); }
+.grade.A, .grade.B { background: var(--open-bg); color: var(--open); }
+.grade.C, .grade.D { background: var(--other-bg); color: var(--other); }
+.grade.F { background: var(--blocked-bg); color: var(--blocked); }
+.totals { display: flex; flex-wrap: wrap; gap: 6px 26px; list-style: none; margin: 0 0 24px; padding: 0; color: var(--muted); }
+.totals b { font-size: 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; }
+summary { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr); gap: 16px; align-items: center; padding: 14px 18px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:focus-visible { outline: 2px solid var(--open); outline-offset: 2px; border-radius: 14px; }
+summary b { overflow-wrap: anywhere; }
+summary em { font-style: normal; font-weight: 600; text-align: right; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.dots .pass { background: var(--open); } .dots .warn { background: var(--other); } .dots .fail { background: var(--blocked); border-radius: 2px; }
+.dots .outside { background: none; border: 2px solid var(--open); }
+.body { padding: 6px 18px 20px; }
+.path { display: flex; margin: 22px 0 28px; padding: 0; list-style: none; }
+.path li { flex: 1; position: relative; text-align: center; font-size: 13px; font-weight: 650; padding-top: 38px; color: var(--muted); }
+.path li::before { content: ""; position: absolute; top: 13px; right: 50%; width: 100%; border-top: 3px solid var(--line); }
+.path li:first-child::before { display: none; }
+.path li i { position: absolute; z-index: 1; top: 0; left: 50%; margin-left: -14px; width: 28px; height: 28px; line-height: 24px; border-radius: 50%; font-style: normal; font-size: 15px; background: var(--card); border: 2px solid var(--line); }
+.path .pass, .path .you { color: var(--ink); }
+.path .pass::before { border-color: var(--open); } .path .pass i, .path .you i { border-color: var(--open); color: var(--open); background: var(--open-bg); }
+.path .outside::before { border-top-style: dashed; } .path .outside i { background: var(--card); border-style: dashed; }
+.path .warn::before { border-color: var(--other); } .path .warn i { border-color: var(--other); color: var(--other); background: var(--other-bg); }
+.path .fail { color: var(--blocked); } .path .fail::before { border-color: var(--blocked); border-top-style: dotted; } .path .fail i { border-color: var(--blocked); color: var(--blocked); background: var(--blocked-bg); }
+.verdict { border-left: 4px solid currentColor; padding: 2px 0 2px 16px; margin-bottom: 22px; }
+.verdict h2 { font-size: 21px; line-height: 1.3; margin: 0 0 4px; }
+.verdict small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.verdict p { margin: 0; color: var(--ink); } .verdict p + p { margin-top: 8px; color: var(--muted); }
+.step { display: grid; grid-template-columns: 54px 1fr auto; gap: 0 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.step > span { color: var(--muted); font-size: 14px; }
+.step div { grid-column: 2 / -1; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.step .learn { margin-top: 8px; }
+.note { color: var(--muted); font-size: 14px; }
+code { display: block; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border-radius: 6px; padding: 4px 10px; margin-top: 4px; }
+h3 { font-size: 17px; margin: 34px 0 10px; }
+.computer { padding: 6px 18px; } .computer .step { grid-template-columns: 20px 130px 1fr; } .computer .step:first-child { border: 0; }
+.pass-text { color: var(--open); } .warn-text { color: var(--other); } .fail-text { color: var(--blocked); } .skip-text { color: var(--muted); }
+footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+@media (max-width: 560px) {
+  h1 { font-size: 25px; } .grade { width: 70px; height: 70px; font-size: 40px; border-radius: 16px; }
+  summary { grid-template-columns: minmax(0, 1fr) auto; } summary em { grid-column: 1 / -1; text-align: left; font-size: 14px; }
+  .computer .step { grid-template-columns: 20px 1fr; } .computer .step > :last-child { grid-column: 2; }
+}
+@media print { body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 34 32" aria-hidden="true"><path d="M0 0h34v6H0zM0 8.5h26v6H0zM0 17h16v6H0zM0 25.5h6v6H0z"/></svg>
+  <b>SilentDrop</b>
+  <span>{{.Label}}<br><time datetime="{{.Created.Format "2006-01-02T15:04:05Z07:00"}}">{{.Created.Format "2 January 2006, 15:04"}}</time></span>
+</header>
+
+{{if .Single}}
+<section class="hero"><h1>{{(index .Results 0).Name}}</h1></section>
+{{else}}
+<section class="hero">
+  {{with .Grade.Letter}}<div class="grade {{.}}" role="img" aria-label="Grade {{.}}">{{.}}</div>{{end}}
+  <div><h1>{{if .Totals.Blocked}}{{.Totals.Blocked}} of {{len .Results}} sites blocked{{else if eq .Totals.Open (len .Results)}}All {{len .Results}} sites are open{{else}}{{.Totals.Open}} of {{len .Results}} sites are open{{end}}</h1>
+  <p>{{if eq .Grade.Letter ""}}{{.Grade.Why}}.{{else if .Totals.Blocked}}Network grade {{.Grade.Letter}}{{else}}Network grade {{.Grade.Letter}}. {{.Grade.Why}}.{{end}}</p></div>
+</section>
+<ul class="totals">
+  {{with .Totals.Open}}<li><b class="open">{{.}}</b> open</li>{{end}}
+  {{with .Totals.Blocked}}<li><b class="blocked">{{.}}</b> blocked</li>{{end}}
+  {{with .Totals.Unclear}}<li><b class="unclear">{{.}}</b> unclear</li>{{end}}
+  {{with .Totals.Site}}<li><b class="site">{{.}}</b> site fault</li>{{end}}
+  {{with .Totals.Local}}<li><b class="local">{{.}}</b> problem on this computer</li>{{end}}
+</ul>
+{{end}}
+
+{{$single := .Single}}
+{{range $r := .Results}}
+<details class="card"{{if or $single (eq (group .Verdict.Code) "blocked")}} open{{end}}>
+  <summary>
+    <b>{{.Name}}{{if ne .Port "443"}}:{{.Port}}{{end}}</b>
+    <span class="dots" aria-hidden="true">{{range .Steps}}<i class="{{.Status}}{{if .Outside}} outside{{end}}"></i>{{end}}</span>
+    <em class="{{group .Verdict.Code}}">{{.Verdict.Title}}</em>
+  </summary>
+  <div class="body">
+    <ol class="path"><li class="you"><i aria-hidden="true">●</i>You</li>{{range .Steps}}<li class="{{.Status}}{{if .Outside}} outside{{end}}"><i>{{icon .Status}}</i>{{.ID.Label}}</li>{{end}}</ol>
+    <div class="verdict {{group .Verdict.Code}}">
+      <h2>{{.Verdict.Title}} <small>{{sure .Verdict.Confidence}}</small></h2>
+      <p>{{.Verdict.Why}}</p>
+      {{with .Verdict.Next}}<p>{{.}}</p>{{end}}
+    </div>
+    {{range .Steps}}
+    <div class="step">
+      <b>{{.ID.Label}}</b><b class="{{.Status}}-text">{{.Summary}}</b><span>{{if ne .Status "skip"}}{{.MS}} ms{{end}}</span>
+      {{range .Evidence}}<div>{{.}}</div>{{end}}
+      {{if and $single (ne .Status "skip")}}{{with lesson .ID $r}}<div class="learn">Check it yourself{{range .Commands}}<code>{{.}}</code>{{end}}</div>{{end}}{{end}}
+    </div>
+    {{end}}
+    {{if outside .}}<p class="note">Dashed steps work by the outside route, using the address from public DNS.</p>{{end}}
+  </div>
+</details>
+{{end}}
+
+<h3>The computer that ran this check</h3>
+<div class="card computer">
+  {{range .Baseline.Checks}}<div class="step"><b class="{{.Status}}-text">{{icon .Status}}</b><b>{{.Name}}</b><span>{{.Detail}}</span></div>{{end}}
+</div>
+<footer>Made with SilentDrop {{.Version}}. Results describe one network at one moment.</footer>
+</main>
+</body>
+</html>
