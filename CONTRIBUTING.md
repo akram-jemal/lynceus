@@ -38,6 +38,6 @@ New verdicts need a case in `internal/diagnose/diagnose_test.go`. The tests run 
 ## Release
 
 1. Add a section for the version to `CHANGELOG.md`.
-2. Push a tag such as `v3.1.0`.
+2. Push a tag such as `v1.1.0`.
 
 The release workflow runs the tests, builds every platform and publishes the files with their checksums.

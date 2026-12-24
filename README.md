@@ -35,7 +35,7 @@ Download the zip file from the [latest release](https://github.com/akram-jemal/s
 **With Go**
 
 ```sh
-go install github.com/akram-jemal/silentdrop/v3@latest
+go install github.com/akram-jemal/silentdrop@latest
 ```
 
 It is one small program. There is nothing to configure, no account, and no admin password.

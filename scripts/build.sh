@@ -13,7 +13,7 @@ for platform in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 
   name=silentdrop
   [ "$os" = windows ] && name=silentdrop.exe
   CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
-    -ldflags "-s -w -X github.com/akram-jemal/silentdrop/v3/internal/cli.version=$version" -o "$stage/$name" .
+    -ldflags "-s -w -X github.com/akram-jemal/silentdrop/internal/cli.version=$version" -o "$stage/$name" .
   if [ "$os" = windows ]; then
     (cd "$stage" && zip -q "../silentdrop_${os}_$arch.zip" ./*)
   else

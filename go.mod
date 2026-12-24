@@ -1,4 +1,4 @@
-module github.com/akram-jemal/silentdrop/v3
+module github.com/akram-jemal/silentdrop
 
 go 1.27.5
 

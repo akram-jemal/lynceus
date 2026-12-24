@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/akram-jemal/silentdrop/v3/internal/diagnose"
+	"github.com/akram-jemal/silentdrop/internal/diagnose"
 )
 
 //go:embed report.html

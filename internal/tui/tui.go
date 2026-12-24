@@ -17,10 +17,10 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/akram-jemal/silentdrop/v3/internal/catalog"
-	"github.com/akram-jemal/silentdrop/v3/internal/diagnose"
-	"github.com/akram-jemal/silentdrop/v3/internal/report"
-	"github.com/akram-jemal/silentdrop/v3/internal/ui"
+	"github.com/akram-jemal/silentdrop/internal/catalog"
+	"github.com/akram-jemal/silentdrop/internal/diagnose"
+	"github.com/akram-jemal/silentdrop/internal/report"
+	"github.com/akram-jemal/silentdrop/internal/ui"
 )
 
 const (

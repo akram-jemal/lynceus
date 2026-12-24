@@ -9,8 +9,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/akram-jemal/silentdrop/v3/internal/diagnose"
-	"github.com/akram-jemal/silentdrop/v3/internal/report"
+	"github.com/akram-jemal/silentdrop/internal/diagnose"
+	"github.com/akram-jemal/silentdrop/internal/report"
 )
 
 // Motto is the project's tagline.
