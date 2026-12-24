@@ -145,7 +145,13 @@ func (c canvas) path(steps []diagnose.Step, y int) {
 		if s.Status == diagnose.Fail {
 			stop = x + gap/2 // The line ends where the connection does.
 		}
-		c.box(x+radius+6, y-2, stop, y+2, tone)
+		if s.Outside { // Dashed, as in the app: this only worked by another route.
+			for at := x + radius + 6; at < stop; at += 14 {
+				c.box(at, y-2, min(at+8, stop), y+2, tone)
+			}
+		} else {
+			c.box(x+radius+6, y-2, stop, y+2, tone)
+		}
 		x = end
 		if s.Status == diagnose.Fail {
 			c.cross(x, y, radius, tone)

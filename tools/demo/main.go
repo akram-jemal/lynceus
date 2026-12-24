@@ -26,6 +26,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
+	"github.com/akram-jemal/lynceus/internal/card"
 	"github.com/akram-jemal/lynceus/internal/diagnose"
 	"github.com/akram-jemal/lynceus/internal/report"
 	"github.com/akram-jemal/lynceus/internal/tui"
@@ -110,10 +111,20 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := report.New("1.2.0", "Demo network", base, results).WriteHTML(f); err != nil {
+	if err := report.New("1.3.0", "Demo network", base, results).WriteHTML(f); err != nil {
 		log.Fatal(err)
 	}
 	if err := f.Close(); err != nil {
+		log.Fatal(err)
+	}
+	picture, err := os.Create(filepath.Join(dir, "card.png"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := card.Write(picture, report.New("1.3.0", "", base, results[:1])); err != nil {
+		log.Fatal(err)
+	}
+	if err := picture.Close(); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -126,7 +137,7 @@ func write(path, content string) {
 
 func record(n *diagnose.Network, script func(func(string), func(time.Duration))) []frame {
 	var frames []frame
-	r := recorder{tui.New(tui.Options{Version: "v1.2.0", Net: n}), &sync.Mutex{}, time.Now(), &frames}
+	r := recorder{tui.New(tui.Options{Version: "v1.3.0", Net: n}), &sync.Mutex{}, time.Now(), &frames}
 	in, hold := io.Pipe()
 	defer hold.Close()
 	p := tea.NewProgram(r, tea.WithInput(in), tea.WithOutput(io.Discard), tea.WithWindowSize(columns, lines), tea.WithoutSignals())

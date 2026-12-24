@@ -14,7 +14,7 @@
 
 <img src="assets/demo.svg" alt="Lynceus checks reddit.com, finds that the network's DNS is blocking it, and proves that the site itself is fine" width="820">
 
-<sub>Recorded from the real app. The DNS block on reddit.com was simulated for this demo.</sub>
+<sub>Recorded from the real app. The DNS block on reddit.com was simulated for the pictures on this page.</sub>
 
 </div>
 
@@ -24,7 +24,13 @@
 
 ## Install
 
-**macOS and Linux**
+**With Homebrew**
+
+```sh
+brew install akram-jemal/tap/lynceus
+```
+
+**macOS and Linux without Homebrew**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/akram-jemal/lynceus/main/scripts/install.sh | sh
@@ -56,13 +62,29 @@ lynceus discord.com
 lynceus
 ```
 
-**Grade a whole network.** Check 29 popular sites, or your own list, and get a grade from A to F.
+**Grade a whole network.** Check 58 popular sites, or your own list, and get a grade from A to F. Lynceus knows 136 sites in eleven groups, from news and school to AI and privacy.
 
 ```sh
 lynceus scan popular
 ```
 
-<img src="assets/scan.svg" alt="A scan of eight social sites with one blocked and a network grade of C" width="720">
+<img src="assets/scan.svg" alt="A scan of twelve social sites with one blocked and a network grade of B" width="720">
+
+**Find out who is behind it.** When a filter or an internet provider gives itself away, Lynceus names it: Fortinet, Zscaler, Cisco Umbrella, Pi-hole and dozens more.
+
+**Share the verdict.** Press `c`, or add `--card`, to get a picture that is ready to post.
+
+```sh
+lynceus reddit.com --card
+```
+
+<img src="assets/card.png" alt="A picture with the Lynceus woodcut and the verdict: reddit.com is blocked by the network's DNS" width="620">
+
+**Keep watch.** Leave it running and get a notification when a site is blocked, comes back or turns slow.
+
+```sh
+lynceus watch discord.com
+```
 
 **Share a report.** Save a clean page that anyone can read, and send it to a friend or your IT team.
 
@@ -89,8 +111,8 @@ lynceus discord.com --learn
 | Lynceus says | What it means |
 | --- | --- |
 | **Reachable** | Everything works, even if the site wants you to sign in or prove you are human. |
-| **Blocked by your network** | The network stopped you, and here is how. |
-| **Intercepted by your network** | Something else answered in the site's place. |
+| **Blocked by** a name, or **by your network** | The network stopped you, and here is how. |
+| **Intercepted by** a name | Something else answered in the site's place. |
 | **Blocked or down** | One network alone cannot tell. Compare with a second one to find out. |
 | **The site is having problems** | It's not you, it's them. |
 | **Blocked by this computer** | The cause is on your own machine. |

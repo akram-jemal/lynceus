@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+Lynceus now names names.
+
+- **Who blocked it.** When a filter or an internet provider gives itself away, the verdict says so, such as "Blocked by Fortinet FortiGate". Blank block pages that some providers use are now recognized too.
+- **Watch a site.** `lynceus watch discord.com` tells you when a site is blocked, comes back or turns slow.
+- **Share the verdict.** Press `c`, or add `--card`, for a picture that is ready to post.
+- **More sites.** 136 instead of 38, with new groups for news, shopping, AI, school and privacy, and `all` for everything.
+- **Homebrew.** `brew install akram-jemal/tap/lynceus`
+- A site that your DNS ignores and that is also cut off by name is now reported as blocked instead of unclear.
+
 ## 1.2.0
 
 A new look, in black and white.
