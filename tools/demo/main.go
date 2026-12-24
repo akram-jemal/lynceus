@@ -110,7 +110,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := report.New("1.0.0", "Demo network", base, results).WriteHTML(f); err != nil {
+	if err := report.New("1.1.0", "Demo network", base, results).WriteHTML(f); err != nil {
 		log.Fatal(err)
 	}
 	if err := f.Close(); err != nil {
@@ -126,7 +126,7 @@ func write(path, content string) {
 
 func record(n *diagnose.Network, script func(func(string), func(time.Duration))) []frame {
 	var frames []frame
-	r := recorder{tui.New(tui.Options{Version: "v1.0.0", Net: n}), &sync.Mutex{}, time.Now(), &frames}
+	r := recorder{tui.New(tui.Options{Version: "v1.1.0", Net: n}), &sync.Mutex{}, time.Now(), &frames}
 	in, hold := io.Pipe()
 	defer hold.Close()
 	p := tea.NewProgram(r, tea.WithInput(in), tea.WithOutput(io.Discard), tea.WithWindowSize(columns, lines), tea.WithoutSignals())

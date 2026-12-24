@@ -14,7 +14,7 @@ import (
 )
 
 // Motto is the project's tagline.
-const Motto = "Not every connection dies loudly."
+const Motto = "See through the wall."
 
 // Theme is a set of styles for a dark or light terminal.
 type Theme struct {
