@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+A new look, in black and white.
+
+- Lynceus has a face: a medieval woodcut of the watchman looking through a wall.
+- The app and the report pages are now black and white. Color is kept for results: green for open, red for blocked and amber for everything in between.
+
 ## 1.1.0
 
 SilentDrop is now called Lynceus, after the Greek hero who could see through walls.
