@@ -1,0 +1,31 @@
+name: Wrong verdict
+description: SilentDrop blamed the wrong thing
+labels: [bug]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Website
+      placeholder: discord.com
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is really happening?
+      description: For example, the site opens in your browser, or you know that the network blocks it.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Paste the output of `silentdrop WEBSITE --evidence`. Remove private addresses if you prefer.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      placeholder: 3.0.0 on Windows 11
